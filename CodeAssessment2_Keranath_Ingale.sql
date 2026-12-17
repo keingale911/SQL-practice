@@ -57,6 +57,46 @@ GROUP  BY section
 HAVING  SUM(price) > 200
 ORDER BY section;
 
+CREATE USER cashier WITHOUT LOGIN;
+GRANT SELECT ON dbo.menu_items TO cashier;
+
+EXECUTE AS USER = 'cashier';
+SELECT * FROM dbo.menu_items;
+SELECT * FROM dbo.menu_backup;
+REVERT;
+SELECT * FROM dbo.menu_items;
+
+REVOKE SELECT ON dbo.menu_items TO cashier;
+EXECUTE AS USER = 'cashier';
+SELECT * FROM dbo.menu_items;
+REVERT;
+
+CREATE USER cashier WITHOUT LOGIN;
+GRANT UPDATE, DELETE ON dbo.menu_items TO cashier;
+
+DENY SELECT ON dbo.menu_items TO cashier;
+
+BEGIN TRANSACTION;
+DELETE FROM dbo.menu_items;
+SELECT * FROM dbo.menu_items;
+ROLLBACK;
+SELECT * FROM dbo.menu_items;
+
+BEGIN TRANSACTION;
+UPDATE dbo.menu_items SET price = 45.00 
+WHERE item_name = 'Masala Chai';
+SAVE TRANSACTION after_Masala_chai;
+UPDATE dbo.menu_items SET price = 999.00 
+WHERE item_name = 'Brownie';
+ROLLBACK TRANSACTION after_Masala_chai;
+COMMIT;
+SELECT * FROM dbo.menu_items;
+
+TRUNCATE TABLE dbo.menu_backup;
+SELECT COUNT(*) AS Row_Count FROM dbo.menu_backup;
+DROP TABLE dbo.menu_backup;
+SELECT * INTO dbo.menu_backup FROM dbo.menu_items;
+
 /*
 -- Q1 
 DROP TABLE IF EXISTS dbo.menu_items;
@@ -122,22 +162,50 @@ HAVING  SUM(price) > 200
 ORDER BY section;
 
 -- Q13
+CREATE USER cashier WITHOUT LOGIN;
+GRANT SELECT ON dbo.menu_items TO cashier;
 
+EXECUTE AS USER = 'cashier';
+SELECT * FROM dbo.menu_items;
+SELECT * FROM dbo.menu_backup;
+REVERT;
+SELECT * FROM dbo.menu_items;
+
+REVOKE SELECT ON dbo.menu_items TO cashier;
+EXECUTE AS USER = 'cashier';
+SELECT * FROM dbo.menu_items;
+REVERT;
 
 -- Q14
-
+CREATE USER cashier WITHOUT LOGIN;
+GRANT UPDATE, DELETE ON dbo.menu_items TO cashier;
 
 -- Q15
-
+DENY SELECT ON dbo.menu_items TO cashier;
 
 -- Q16
-
+BEGIN TRANSACTION;
+DELETE FROM dbo.menu_items;
+SELECT * FROM dbo.menu_items;
+ROLLBACK;
+SELECT * FROM dbo.menu_items;
 
 -- Q17
-
+BEGIN TRANSACTION;
+UPDATE dbo.menu_items SET price = 45.00 
+WHERE item_name = 'Masala Chai';
+SAVE TRANSACTION after_Masala_chai;
+UPDATE dbo.menu_items SET price = 999.00 
+WHERE item_name = 'Brownie';
+ROLLBACK TRANSACTION after_Masala_chai;
+COMMIT;
+SELECT * FROM dbo.menu_items;
 
 -- Q18
-
+TRUNCATE TABLE dbo.menu_backup;
+SELECT COUNT(*) AS Row_Count FROM dbo.menu_backup;
+DROP TABLE dbo.menu_backup;
+SELECT * INTO dbo.menu_backup FROM dbo.menu_items;
 
 */
 
