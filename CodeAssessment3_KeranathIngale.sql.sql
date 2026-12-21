@@ -1,4 +1,4 @@
-USE master;
+USE CodeAssess3DB;
 GO
 DROP DATABASE IF EXISTS CodeAssess3DB;
 GO
@@ -64,7 +64,7 @@ select learner_id, datediff(day,join_date,'31 December 2026') as days_joined
 from dbo.learners
 where month(join_date) = 2;
 
-select learner_id, fee, fee*1.8 as fee_with_gst
+select learner_id, fee, ceiling(fee+fee*0.18) as fee_with_gst
 FROM dbo.learners;
 
 select learner_id, fee, cast(fee/12 as int) as per_month
@@ -72,6 +72,31 @@ FROM dbo.learners;
 
 select learner_id, try_convert(date,join_date,105) as joined_on
 FROM dbo.learners;
+
+--In one row, show how many learners are from Pune as pune_learners and 
+--how many have no city as city_missing. Use CASE inside SUM.
+
+select learner_id, concat('LRN-', learner_id) as learner_code
+from dbo.learners;
+
+select count(learner_id) as pune_learners, city as city_missing
+from dbo.learners;
+
+select learner_id, convert(date, join_date,103) as joined_on
+from dbo.learners;
+
+select learner_id, ISNULL(city,'Not shared') as city
+from dbo.learners;
+
+select learner_id, fee, coupon, fee-isnull(coupon,0) as amount_paid
+from dbo.learners;
+
+select learner_id, fee,
+case when fee>=5000 then 'high' when fee>=2000 then 'Mid' else 'Entry' end as price_band
+from dbo.learners;
+
+select sum(case when city='Pune' then 1 else 0 end) as  pune_learners, sum(case when city is null then 1 else 0 end) city_missing
+from dbo.learners;
 
 SELECT * FROM dbo.learners;
 
@@ -137,25 +162,34 @@ from dbo.learners
 where month(join_date) = 2;
 
 -- Q12
-
+select learner_id, fee, ceiling(fee+fee*0.18) as fee_with_gst
+FROM dbo.learners;
 
 -- Q13
 select learner_id, fee, cast(fee/12 as int) as per_month
 FROM dbo.learners;
 
 -- Q14
-
+select learner_id, concat('LRN-', learner_id) as learner_code
+from dbo.learners;
 
 -- Q15
-
+select learner_id, convert(date, join_date,103) as joined_on
+from dbo.learners;
 
 -- Q16
-
+select learner_id, ISNULL(city,'Not shared') as city
+from dbo.learners;
 
 -- Q17
-
+select learner_id, fee, coupon, fee-isnull(coupon,0) as amount_paid
+from dbo.learners;
 
 -- Q18
-
+select learner_id, fee,
+case when fee>=5000 then 'high' when fee>=2000 then 'Mid' else 'Entry' end as price_band
+from dbo.learners;
 
 -- Q19
+select sum(case when city='Pune' then 1 else 0 end) as  pune_learners, sum(case when city is null then 1 else 0 end) city_missing
+from dbo.learners;
